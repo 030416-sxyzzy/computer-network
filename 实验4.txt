@@ -1,0 +1,121 @@
+路由器0
+enable 
+configure terminal
+interface fastethernet 0/0
+ip address 190.1.1.2 255.255.255.0
+no shutdown
+end
+
+configure terminal
+router rip
+network 190.1.1.2
+network 200.1.1.1
+ver 2
+end
+
+路由器2
+configure terminal
+router rip
+network 190.1.1.1
+network 10.2.1.2
+ver 2
+end
+
+多层交换机
+enable 
+configure terminal
+interface fastethernet 0/1
+no switch
+ip address 10.2.1.1 255.255.255.0
+no shutdown
+end
+
+configure terminal
+interface fastethernet 0/2
+no switch
+ip address 10.1.1.1 255.255.255.0
+no shutdown
+end
+
+configure terminal
+interface fastethernet 0/24
+no switch
+ip address 172.16.208.1 255.255.255.0
+no shutdown
+end
+
+configure terminal
+ip routing 
+end
+
+configure terminal
+router rip
+network 10.2.1.1
+network 10.1.1.1
+network 172.16.208.1
+ver 2
+end
+
+configure terminal 
+interface fastethernet 0/24
+ip access-group 101 out
+end
+
+configure terminal 
+access-list 101 permit tcp any any eq 80
+end
+
+路由器1
+enable 
+configure terminal
+interface fastethernet 0/0
+ip address 10.1.1.2 255.255.255.0
+no shutdown
+end
+
+configure terminal
+interface ethernet 1/1
+ip address 172.16.20.254 255.255.255.0
+no shutdown
+end
+
+configure terminal
+interface ethernet 1/2
+ip address 172.16.10.254 255.255.255.0
+no shutdown
+end
+
+configure terminal
+router rip
+network 10.1.1.2
+network 172.16.10.254
+network 172.16.20.254
+ver 2
+end
+
+configure terminal 
+interface ethernet 1/1
+ip access-group 102 in
+end
+
+configure terminal 
+access-list 102 permit ip 172.16.20.0 0.0.0.255 host 200.1.1.200
+access-list 102 permit ip 172.16.20.0 0.0.0.255 172.16.208.0 0.0.0.255
+access-list 102 deny ip 172.16.20.0 0.0.0.255 any
+access-list 102 permit ip any any
+end
+
+configure terminal 
+interface ethernet 1/2
+ip access-group 101 in
+end
+
+configure terminal 
+access-list 101 deny ip 172.16.10.0 0.0.0.255 172.16.208.0 0.0.0.0255
+access-list 101 permit ip any any
+end
+
+使用扩展ACL
+找到一个路由器的接口，选择出入方向，绑定一个ACL编号
+为这个ACL编号设置 阻止、允许访问的IP范围和目的IP范围
+PC1所在网段只能访问外网服务器www.abc.com
